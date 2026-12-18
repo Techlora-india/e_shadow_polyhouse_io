@@ -18,7 +18,7 @@ const char* VERSION_URL    = "https://raw.githubusercontent.com/Techlora-india/e
 const char* FIRMWARE_URL   = "https://raw.githubusercontent.com/Techlora-india/e_shadow_polyhouse_io/main/releases/firmware.bin";
 const char* FIREBASE_TOKEN = "";
 
-const int CURRENT_VERSION = 2;
+const int CURRENT_VERSION = 1;
 
 // ============================================================================
 // AP / provisioning configuration
