@@ -1,5 +1,38 @@
 idf_component_register(
-  SRCS "app_main.cpp" "ControlCore.cpp"
+  SRCS
+    "app_main.cpp"
+    "ControlCore.cpp"
+    "ClimateConfig.cpp"
+    "ClimateControl.cpp"
+    "ControlService.cpp"
+    "DwinDisplay.cpp"
+    "DwinProtocol.cpp"
+    "EnergyMeterProtocol.cpp"
+    "LocalHmi.cpp"
+    "LocalState.cpp"
+    "Md02Protocol.cpp"
+    "Md02Sensor.cpp"
+    "SdCardService.cpp"
+    "SerialDebug.cpp"
+    "SetpointCommand.cpp"
+    "WifiOtaService.cpp"
   INCLUDE_DIRS "."
-  REQUIRES esp_event esp_http_server esp_netif esp_wifi nvs_flash
+  REQUIRES
+    espressif__cjson
+    esp_driver_gpio
+    esp_driver_sdspi
+    esp_driver_spi
+    esp_hw_support
+    esp_driver_uart
+    esp_event
+    esp_http_client
+    esp_http_server
+    esp_https_ota
+    esp_netif
+    esp_partition
+    esp_timer
+    esp_wifi
+    fatfs
+    nvs_flash
+    sdmmc
 )

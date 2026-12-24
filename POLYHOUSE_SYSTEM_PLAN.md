@@ -122,9 +122,9 @@ The enclosure and installation must be designed by a competent electrical profes
 ### 3.3 DWIN interface baseline
 
 The selected DWIN model's datasheet identifies UART2 as RS232 by default. UART4 and UART5 require the relevant DWIN OS configuration to enable their alternative serial functions; UART5 is the RS485 interface. For the initial architecture, use the DWIN UART2 as a dedicated point-to-point serial link through a suitable RS232 transceiver (for example, a correctly selected MAX3232 interface), after verifying the exact voltage levels, cable pinout and wiring against the exact HMI revision.
-
 Do not connect DWIN serial framing directly to the Modbus sensor bus. Do not connect RS232 voltage levels directly to ESP32 GPIO pins.
 
+The VP/frame map in `DWIN_HMI_Config.md` is available for protocol encoding, but its stated ESP32 RS485/115200 transport is not a verified board connection and conflicts with this UART2/RS232 baseline. The onboard Waveshare RS485 UART is assigned to the MD02 field bus; do not share it with the HMI. Keep DWIN transport disabled until a separate UART, electrical interface, wiring, and HMI serial configuration are confirmed.
 DWIN datasheet reference: <https://dwin.shop/upload/iblock/cca/btyakngh7ndchhwnu4u63s5r68w1v6na/DMG80480T050_A5WTR.pdf>
 
 ---
@@ -211,13 +211,13 @@ One Modbus transaction may be active on the bus at a time. The scheduler must pr
 
 ### 6.2 Device addresses and serial parameters
 
-The user's page 2 sketch labels HMI as ID 1, sensor as ID 2 and energy meter as ID 5. The firmware should interpret these as proposed device identifiers only where the device protocol actually uses an address. The DWIN HMI on its dedicated serial link is not automatically a Modbus slave with address 1.
+The older project configuration assigns MD02 sensor 1 to ID 1, sensor 2 to ID 2, and the energy meter to ID 3. The system sketch instead proposes sensor 1 ID 2 and energy meter ID 5. The current debug firmware follows the requested addresses, MD02 ID 2 and meter ID 5; verify the actual devices' configured addresses before relying on measurements. For bench diagnostics only, the firmware polls the prototype's candidate meter map and labels decoded values `UNVERIFIED`; it does not feed those values into controller or HMI state. Verify the meter's actual map before using the values operationally. The DWIN HMI on its dedicated serial link is not automatically a Modbus slave with an address.
 
 | Device | Proposed bus/interface | Proposed address | Serial settings | Status |
 |---|---|---:|---|---|
-| MD02 sensor 1 | Modbus RTU / RS485 | 2 | 9600, 8N1 provisional | Verify exact variant and configure address |
-| MD02 sensor 2 | Modbus RTU / RS485 | 3 | 9600, 8N1 provisional | Recommended production addition |
-| Energy meter | Modbus RTU / RS485 | 5 | Unknown | Obtain exact manual |
+| MD02 sensor 1 | Modbus RTU / RS485 | 2 (current debug profile) | 9600, 8N1 provisional | Confirm actual variant/address |
+| MD02 sensor 2 | Modbus RTU / RS485 | 3 (future candidate) | 9600, 8N1 provisional | Confirm before adding |
+| Energy meter | Modbus RTU / RS485 | 5 (current debug candidate) | 9600 8N1 candidate only | Candidate map is debug-only/unverified; validate against the exact meter manual |
 | HMI | Dedicated UART2/RS232 | Not applicable | 115200, N81 provisional | Confirm HMI configuration |
 | Digital input module | Modbus RTU / RS485 or discrete I/O | 6 provisional | Unknown | Select exact module |
 

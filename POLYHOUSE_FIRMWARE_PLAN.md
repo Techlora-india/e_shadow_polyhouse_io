@@ -5,6 +5,16 @@
 **Target:** Waveshare ESP32-S3-Relay-6CH (exact board revision and flash size to verify)  
 **Purpose:** Agree the toolchain, runtime model, safety boundaries, OTA design, and implementation sequence before production firmware work begins.
 
+## Current local firmware increment
+
+The current local firmware is divided into state/configuration, sensor transport/protocol, climate control, HMI, and diagnostics modules. UART0 at 115200 baud accepts `T 35 H 60` to update validated, NVS-persisted setpoints, and emits a five-second sensor/control/energy/SD status snapshot. An SPI SD logger uses GPIO10 (CS), GPIO11 (MOSI), GPIO12 (SCK), and GPIO13 (MISO), mounts without formatting, and appends CSV snapshots every ten seconds. These SD pins are an explicit wiring profile for the external SPI module and must match the installed wiring.
+
+The current MD02 profile uses the requested sensor address 2, FC 0x04, registers 0x0001/0x0002, scale 0.1, and 9600 8N1; confirm the actual sensor's configured address before relying on readings. For the supplied meter SKU, a debug-only candidate profile uses requested ID 5, 9600 8N1, FC 0x04 and the old prototype's 32-bit big-endian register blocks. The manufacturer register map/default ID were not found, so all meter output is explicitly marked `UNVERIFIED`, kept out of control/HMI state, and must not be treated as authoritative. Reactive energy has no address in that candidate map. The Waveshare board documentation identifies the RS485 UART pins, but transceiver direction behavior still needs bench confirmation. Controller gains are commissioning placeholders.
+
+Relay outputs remain inhibited: relay polarity, actuator roles, compressor protections, and fault-response policy are not verified. The supplied DWIN VP map has a separate frame encoder, but its physical transport is not active. The DWIN configuration's RS485/115200 setting conflicts with the system plan's UART2/RS232 default, and the board's onboard RS485 UART is reserved for the MD02 bus. Confirm a separate UART, electrical interface, baud/mode, and HMI project before enabling it. The browser HMI remains the active local interface. Firebase integration is intentionally out of scope for this increment.
+
+Wi-Fi starts a password-protected `EPH-<MAC>` provisioning AP (SSID/password printed to the serial console) at `http://192.168.4.1/`; router credentials can be entered in the local HMI. AP access remains available while station connectivity is attempted. HTTPS OTA uses the existing version/image URLs, the ESP certificate bundle, rollback, and checks both project identity and image version. Publish a native ESP-IDF `polyhouse_firmware` image and keep its project version aligned with `var.txt`; the legacy Arduino image is intentionally rejected. The boot ACK preserves the reference sketch's RTDB path and payload; with the current empty auth token it succeeds only if database rules permit the unauthenticated write, and only HTTP 2xx is logged as accepted. This does not add Firebase telemetry or cloud control.
+
 ## 1. Executive decisions
 
 | Area | Recommended baseline | Reason / constraint |
